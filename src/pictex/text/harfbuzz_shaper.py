@@ -111,7 +111,7 @@ class HarfBuzzShaper:
             glyphs.append(glyph)
             total_width += glyph.x_advance
 
-        visual_width = self._compute_visual_width(glyphs, hb_font, font_size, upem, direction)
+        visual_width = self._compute_visual_width(glyphs, hb_font, font_size, upem)
 
         return ShapedText(glyphs=glyphs, width=total_width, visual_width=visual_width, is_cursive_script=is_cursive_script)
     
@@ -144,8 +144,7 @@ class HarfBuzzShaper:
         glyphs: list[ShapedGlyph],
         hb_font: hb.Font,
         font_size: float,
-        upem: int,
-        direction: TextDirection
+        upem: int
     ) -> float:
         """Compute visual width accounting for overhang."""
         if not glyphs:
@@ -153,7 +152,7 @@ class HarfBuzzShaper:
         
         advance_width = sum(g.x_advance for g in glyphs)
         
-        last_glyph = glyphs[0] if direction == TextDirection.RTL else glyphs[-1]
+        last_glyph = glyphs[-1]  # HarfBuzz returns glyphs left to right, also for RTL text
         extents = hb_font.get_glyph_extents(last_glyph.glyph_id)
         if extents is None:
             return advance_width

@@ -177,3 +177,17 @@ def test_contextual_joining_across_font_runs(file_regression, render_engine):
     render_func, check_func = render_engine
     image = render_func(canvas, "ڥارسا")
     check_func(file_regression, image)
+
+
+def test_rtl_diacritics_do_not_widen_the_text():
+    """
+    Diacritics have no advance width, so a word takes the same space with and without them.
+
+    HarfBuzz returns glyphs from left to right for RTL text too. When the overhang
+    was measured on the leftmost glyph, a diacritic there was treated as if it stood
+    at the right edge, and the box became wider than the text.
+    """
+    canvas = Canvas().font_family(VAZIRMATN_FONT_PATH).font_size(60).direction("rtl")
+
+    assert canvas.render("مُحَمَّدٌ").width == canvas.render("محمد").width
+    assert canvas.render("كِتابٌ").width == canvas.render("كتاب").width
